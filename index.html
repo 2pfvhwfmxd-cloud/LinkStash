@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LinkStash">
+<meta name="theme-color" content="#0a0a0f">
+<title>LinkStash</title>
+<link rel="manifest" href="manifest.json">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap');
+:root {
+  --bg:#0a0a0f; --surface:#13131a; --surface2:#1c1c26; --border:#2a2a3a;
+  --yt:#ff3c3c; --ig:#c850c0; --other:#3c8fff;
+  --text:#e8e8f0; --dim:#6b6b80; --muted:#3a3a50; --green:#3cffa0;
+  --r:12px; --ui:'Syne',sans-serif; --mono:'DM Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--ui);background:var(--bg);color:var(--text);display:flex;flex-direction:column}
+</style>
+</head>
+  .header{flex-shrink:0;background:rgba(10,10,15,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;gap:8px}
+.header h1{font-size:19px;font-weight:800;letter-spacing:-.5px;flex:1}
+.header h1 span{color:var(--yt)}
+.tabs{flex-shrink:0;display:flex;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.tab{padding:9px 14px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;color:var(--dim);border-bottom:2px solid transparent;transition:all .15s}
+.tab.active{color:var(--text);border-bottom-color:var(--other)}
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.page{display:none;padding:12px 16px 100px}
+.page.active{display:block}
+.search{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 12px;color:var(--text);font-family:var(--ui);font-size:13px;outline:none;margin-bottom:12px}
+.search::placeholder{color:var(--muted)}
+.fab{position:fixed;bottom:24px;right:20px;z-index:50;width:52px;height:52px;border-radius:50%;background:var(--other);border:none;color:#fff;font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(60,143,255,.4)}
+.folder-card{margin-bottom:6px}
+.folder-row{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;transition:background .12s;user-select:none}
+.ficon{width:32px;height:32px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.folder-name{flex:1;font-size:14px;font-weight:700}
+.fcnt{font-size:10px;font-family:var(--mono);color:var(--dim);background:var(--surface2);padding:2px 7px;border-radius:99px}
+.fchev{font-size:13px;color:var(--dim);transition:transform .2s;flex-shrink:0}
+.fchev.open{transform:rotate(90deg)}
+.fdel{width:28px;height:28px;border-radius:7px;background:rgba(255,60,60,.1);border:1px solid rgba(255,60,60,.2);color:var(--yt);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.fchildren{display:none;padding-left:14px;padding-top:4px}
+.fchildren.open{display:block}
+.sub-row{display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:4px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;cursor:pointer;user-select:none}
+.sub-name{flex:1;font-size:13px;font-weight:600}
+.sdel{width:24px;height:24px;border-radius:6px;background:rgba(255,60,60,.1);border:1px solid rgba(255,60,60,.2);color:var(--yt);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.slinks{display:none;padding-top:4px}
+.slinks.open{display:block}
+.link-card{display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:4px;background:var(--bg);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.pdot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.pdot.yt{background:var(--yt);box-shadow:0 0 5px var(--yt)}
+.pdot.ig{background:var(--ig);box-shadow:0 0 5px var(--ig)}
+.pdot.oth{background:var(--other);box-shadow:0 0 5px var(--other)}
+.linfo{flex:1;min-width:0}
+.lnote{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lurl{font-size:10px;font-family:var(--mono);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ltag{font-size:10px;font-family:var(--mono);color:var(--green);background:rgba(60,255,160,.08);border:1px solid rgba(60,255,160,.2);padding:2px 6px;border-radius:6px;white-space:nowrap;flex-shrink:0}
+.lacts{display:flex;gap:4px;flex-shrink:0}
+.lbtn{width:28px;height:28px;border-radius:7px;background:var(--surface2);border:1px solid var(--border);color:var(--dim);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.lbtn.go{color:var(--other)}
+.lbtn.del{color:var(--yt);background:rgba(255,60,60,.08);border-color:rgba(255,60,60,.2)}
+.empty{text-align:center;padding:48px 24px;color:var(--dim)}
+.empty-ico{font-size:36px;margin-bottom:10px}
+.empty-t{font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px}
+.empty-s{font-size:12px;line-height:1.5}
+.overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.75);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:20px 20px 0 0;width:100%;max-width:600px;padding:20px 16px 36px;max-height:90vh;overflow-y:auto;animation:up .22s ease}
+@keyframes up{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.modal-title{font-size:17px;font-weight:800}
+.modal-close{width:30px;height:30px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);color:var(--dim);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.fg{margin-bottom:12px}
+.flabel{font-size:10px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.6px;display:block;margin-bottom:5px}
+.finput,.fselect{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-family:var(--ui);font-size:14px;outline:none;-webkit-appearance:none}
+.btn-p{width:100%;padding:13px;border-radius:12px;background:var(--other);border:none;color:#fff;font-family:var(--ui);font-size:15px;font-weight:700;cursor:pointer;margin-top:6px}
+.btn-s{width:100%;padding:11px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:var(--ui);font-size:14px;font-weight:600;cursor:pointer;margin-top:6px}
+.icon-btn{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:var(--ui);font-size:14px;cursor:pointer}
+.icon-pre{font-size:22px;min-width:28px;text-align:center;line-height:1}
+.icon-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:55vh;overflow-y:auto}
+.icell{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);cursor:pointer}
+.icell:active,.icell.sel{border-color:var(--green);background:rgba(60,255,160,.08)}
+.icell-ico{font-size:22px;line-height:1.2;font-family:var(--mono);font-weight:800}
+.icell-lbl{font-size:9px;color:var(--dim);text-align:center;line-height:1.2;word-break:break-word}
+.tag-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.tag-chip{padding:4px 10px;border-radius:20px;font-size:12px;font-family:var(--mono);border:1px solid var(--border);background:var(--surface2);color:var(--dim);cursor:pointer}
+.tag-chip.sel{background:rgba(60,255,160,.1);border-color:var(--green);color:var(--green)}
+.new-tag-row{display:flex;gap:6px;margin-top:8px}
+.tinput{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-family:var(--mono);font-size:13px;outline:none}
+.tinput:focus{border-color:var(--green)}
+.tadd{padding:8px 14px;border-radius:8px;background:rgba(60,255,160,.1);border:1px solid rgba(60,255,160,.3);color:var(--green);font-size:13px;font-weight:700;cursor:pointer;font-family:var(--ui);white-space:nowrap}
+.slabel{font-size:10px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.6px;margin:14px 0 8px;display:block}
+.mrow{display:flex;align-items:center;gap:8px;padding:9px 12px;margin-bottom:4px;background:var(--surface);border:1px solid var(--border);border-radius:10px}
+.mrow-sub{margin-left:14px;background:var(--surface2)}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+</style>
+</head>
+<body>
+<div class="header"><h1>Link<span>Stash</span></h1></div>
+<div class="tabs">
+  <div class="tab active" data-tab="folders">📁 Ordner</div>
+  <div class="tab" data-tab="all">🔗 Alle Links</div>
+  <div class="tab" data-tab="tags">🏷️ Tags</div>
+  <div class="tab" data-tab="manage">⚙️ Verwalten</div>
+</div>
+<div class="content">
+  <div class="page active" id="page-folders"><input class="search" id="searchFolders" placeholder="🔍 Suche..."><div id="folderList"></div></div>
+  <div class="page" id="page-all"><input class="search" id="searchAll" placeholder="🔍 Suche..."><div id="allList"></div></div>
+  <div class="page" id="page-tags"><div id="tagsList"></div></div>
+  <div class="page" id="page-manage">
+    <span class="slabel">Ordner</span>
+    <button class="btn-p" id="btnNewFolder" style="margin-top:0;margin-bottom:6px">+ Hauptordner erstellen</button>
+    <button class="btn-s" id="btnNewSub" style="margin-top:0">+ Unterordner erstellen</button>
+    <div id="manageTree" style="margin-top:10px"></div>
+    <span class="slabel">Tags / Kürzel</span>
+    <div id="tagManageList"></div>
+    <div class="new-tag-row" style="margin-top:8px"><input class="tinput" id="manageTagInput" placeholder="Neues Kürzel..."><button class="tadd" id="btnManageAddTag">+ Tag</button></div>
+  </div>
+</div>
+<button class="fab" id="btnFab">＋</button>
+  <div class="overlay" id="linkModal"><div class="modal"><div class="modal-head"><span class="modal-title" id="linkModalTitle">Link speichern</span><button class="modal-close" id="closeLinkModal">✕</button></div><div class="fg"><label class="flabel">URL</label><input class="finput" type="url" id="inputUrl" placeholder="https://..."></div><div class="fg"><label class="flabel">Notiz</label><input class="finput" type="text" id="inputNote" placeholder="Worum geht's?"></div><div class="fg"><label class="flabel">Ordner</label><select class="fselect" id="selectFolder" style="margin-bottom:6px"></select><select class="fselect" id="selectSub" style="display:none"></select></div><div class="fg"><label class="flabel">Tag / Kürzel</label><div class="tag-chips" id="tagChips"></div><div class="new-tag-row"><input class="tinput" id="newTagInput" placeholder="Neues Kürzel..."><button class="tadd" id="btnAddTagModal">+ Tag</button></div></div><button class="btn-p" id="btnSaveLink">Speichern</button></div></div>
+<div class="overlay" id="folderModal"><div class="modal"><div class="modal-head"><span class="modal-title" id="folderModalTitle">Hauptordner erstellen</span><button class="modal-close" id="closeFolderModal">✕</button></div><div class="fg"><label class="flabel">Name</label><input class="finput" type="text" id="inputFolderName" placeholder="Ordnername..."></div><div class="fg" id="iconPickerGroup"><label class="flabel">Icon</label><button class="icon-btn" id="btnOpenIconPicker"><span class="icon-pre" id="iconPreview">📁</span><span id="iconLabel" style="flex:1;color:var(--dim)">Icon auswählen...</span><span style="color:var(--dim)">›</span></button></div><div class="fg" id="parentGroup" style="display:none"><label class="flabel">Hauptordner wählen</label><select class="fselect" id="selectParent"></select></div><button class="btn-p" id="btnSaveFolder">Erstellen</button></div></div>
+<div class="overlay" id="iconModal"><div class="modal"><div class="modal-head"><span class="modal-title">Icon wählen</span><button class="modal-close" id="closeIconModal">✕</button></div><div class="icon-grid" id="iconGrid"></div></div></div>
+<script>
+const DB={load(){try{return{links:JSON.parse(localStorage.getItem('ls2_links')||'[]'),folders:JSON.parse(localStorage.getItem('ls2_folders')||'[]'),tags:JSON.parse(localStorage.getItem('ls2_tags')||'[]')}}catch{return{links:[],folders:[],tags:[]}}},save(d){localStorage.setItem('ls2_links',JSON.stringify(d.links));localStorage.setItem('ls2_folders',JSON.stringify(d.folders));localStorage.setItem('ls2_tags',JSON.stringify(d.tags))}};
+let D=DB.load();
+let currentTab='folders',editLinkId=null,selTag=null,isSub=false;
+let selIcon={display:'📁',label:'Ordner',isText:false};
+let openF=new Set(),openS=new Set();
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2)}
+function save(){DB.save(D);render()}
+const ICONS=[{display:'🤖',label:'KI Roboter'},{display:'🧠',label:'KI Gehirn'},{display:'AI',label:'AI Text',isText:true},{display:'💡',label:'KI Idee'},{display:'👨‍🍳',label:'Koch'},{display:'🍳',label:'Kochen'},{display:'🥘',label:'Rezept'},{display:'🫕',label:'Eintopf'},{display:'iOS',label:'iOS',isText:true},{display:'📱',label:'Smartphone'},{display:'🍎',label:'Apple'},{display:'⌨️',label:'Code'},{display:'⊞',label:'Windows',isText:true},{display:'🖥️',label:'PC'},{display:'💻',label:'Laptop'},{display:'🪟',label:'Fenster'},{display:'🏦',label:'Bank'},{display:'$',label:'Dollar',isText:true},{display:'💰',label:'Geld'},{display:'🚀',label:'Startup'},{display:'§',label:'Paragraph',isText:true},{display:'⚖️',label:'Recht'},{display:'📜',label:'Vertrag'},{display:'🔒',label:'Sicherheit'},{display:'🧴',label:'Hygiene'},{display:'🪥',label:'Pflege'},{display:'💊',label:'Gesundheit'},{display:'🛁',label:'Bad'},{display:'🥗',label:'Ernährung'},{display:'🏋️',label:'Sport'},{display:'🏃',label:'Fitness'},{display:'🧘',label:'Wellness'},{display:'📊',label:'Finanzen'},{display:'🧾',label:'Buchhaltung'},{display:'💹',label:'Finanzberatung'},{display:'🪙',label:'Coins'},{display:'😂',label:'Lustig'},{display:'🤣',label:'Meme'},{display:'🎭',label:'Comedy'},{display:'🃏',label:'Witze'},{display:'💸',label:'Spar-Tipps'},{display:'🏷️',label:'Angebote'},{display:'🛒',label:'Shopping'},{display:'🤑',label:'Deals'},{display:'🔨',label:'Handwerk'},{display:'🪚',label:'Werkzeug'},{display:'🎨',label:'Kreativ'},{display:'🧵',label:'DIY/Nähen'},{display:'📁',label:'Ordner'},{display:'⭐',label:'Favoriten'},{display:'📌',label:'Wichtig'},{display:'🌐',label:'Web'},{display:'📚',label:'Lernen'},{display:'🎵',label:'Musik'},{display:'🎮',label:'Gaming'},{display:'✈️',label:'Reise'},{display:'🏠',label:'Zuhause'},{display:'🎬',label:'Videos'},{display:'📷',label:'Fotos'},{display:'🔖',label:'Merken'}];
+function pt(url){if(!url)return'oth';if(url.includes('youtu'))return'yt';if(url.includes('instagram')||url.includes('instagr.am'))return'ig';return'oth'}
+function shortUrl(url){try{const u=new URL(url);let p=u.hostname.replace('www.','')+u.pathname;return p.length>30?p.slice(0,28)+'…':p}catch{return url.slice(0,28)+(url.length>28?'…':'')}}
+function matchLink(l,q){return(l.note||'').toLowerCase().includes(q)||(l.url||'').toLowerCase().includes(q)||(l.tag||'').toLowerCase().includes(q)}
+function iconDisplay(f){if(!f.iconDisplay)return'📁';if(f.iconIsText)return`<span style="font-family:var(--mono);font-weight:800;font-size:13px;line-height:1">${f.iconDisplay}</span>`;return f.iconDisplay}
+function linkCardHTML(l){const p=pt(l.url);return`<div class="link-card"><div class="pdot ${p}"></div><div class="linfo"><div class="lnote">${l.note||'(kein Titel)'}</div><div class="lurl">${shortUrl(l.url||'')}</div></div>${l.tag?`<span class="ltag">${l.tag}</span>`:''}<div class="lacts"><button class="lbtn go" data-open="${l.id}">↗</button><button class="lbtn" data-edit="${l.id}">✎</button><button class="lbtn del" data-del="${l.id}">✕</button></div></div>`}
+function render(){if(currentTab==='folders')renderFolders();else if(currentTab==='all')renderAll();else if(currentTab==='tags')renderTags();else renderManage()}
+function renderFolders(){const q=(document.getElementById('searchFolders').value||'').toLowerCase().trim();const el=document.getElementById('folderList');const roots=D.folders.filter(f=>!f.parentId);if(!roots.length){el.innerHTML=`<div class="empty"><div class="empty-ico">📁</div><div class="empty-t">Noch keine Ordner</div><div class="empty-s">Gehe zu ⚙️ Verwalten um Ordner zu erstellen.</div></div>`;return}let html='';for(const f of roots){const subs=D.folders.filter(s=>s.parentId===f.id);const dirLinks=D.links.filter(l=>l.folderId===f.id&&!l.subfolderId);const allCnt=D.links.filter(l=>l.folderId===f.id).length;const isOpen=openF.has(f.id)||!!q;let shownDir=q?dirLinks.filter(l=>matchLink(l,q)):dirLinks;let shownSubs=subs;if(q){shownSubs=subs.filter(s=>s.name.toLowerCase().includes(q)||D.links.filter(l=>l.folderId===f.id&&l.subfolderId===s.id).some(l=>matchLink(l,q)));if(!shownDir.length&&!shownSubs.length&&!f.name.toLowerCase().includes(q))continue}html+=`<div class="folder-card"><div class="folder-row" data-fid="${f.id}"><div class="ficon">${iconDisplay(f)}</div><span class="folder-name">${f.name}</span><span class="fcnt">${allCnt}</span><button class="fdel" data-delf="${f.id}">🗑</button><span class="fchev${isOpen?' open':''}" id="chev-${f.id}">›</span></div><div class="fchildren${isOpen?' open':''}" id="fc-${f.id}">${shownDir.map(l=>linkCardHTML(l)).join('')}${shownSubs.map(s=>{const sl=D.links.filter(l=>l.folderId===f.id&&l.subfolderId===s.id);const shown=q?sl.filter(l=>matchLink(l,q)):sl;const subOpen=openS.has(s.id)||!!q;return`<div><div class="sub-row" data-sid="${s.id}"><span style="font-size:14px">📂</span><span class="sub-name">${s.name}</span><span class="fcnt">${sl.length}</span><button class="sdel" data-dels="${s.id}">🗑</button><span class="fchev${subOpen?' open':''}" id="subchev-${s.id}">›</span></div><div class="slinks${subOpen?' open':''}" id="sl-${s.id}">${shown.map(l=>linkCardHTML(l)).join('')}</div></div>`}).join('')}</div></div>`}el.innerHTML=html||`<div class="empty"><div class="empty-ico">🔍</div><div class="empty-t">Keine Ergebnisse</div></div>`;bindFolderEvents()}
+function bindFolderEvents(){document.querySelectorAll('.folder-row').forEach(row=>{row.addEventListener('click',e=>{if(e.target.closest('.fdel'))return;const fid=row.dataset.fid;openF.has(fid)?openF.delete(fid):openF.add(fid);renderFolders()})});document.querySelectorAll('.sub-row').forEach(row=>{row.addEventListener('click',e=>{if(e.target.closest('.sdel'))return;const sid=row.dataset.sid;openS.has(sid)?openS.delete(sid):openS.add(sid);renderFolders()})});document.querySelectorAll('.fdel').forEach(btn=>{btn.addEventListener('click',e=>{e.stopPropagation();const fid=btn.dataset.delf;const f=D.folders.find(x=>x.id===fid);if(!confirm(`Ordner "${f?.name}" löschen?`))return;D.folders=D.folders.filter(x=>x.id!==fid&&x.parentId!==fid);D.links.forEach(l=>{if(l.folderId===fid){l.folderId=null;l.subfolderId=null}});openF.delete(fid);save()})});document.querySelectorAll('.sdel').forEach(btn=>{btn.addEventListener('click',e=>{e.stopPropagation();const sid=btn.dataset.dels;const s=D.folders.find(x=>x.id===sid);if(!confirm(`Unterordner "${s?.name}" löschen?`))return;D.folders=D.folders.filter(x=>x.id!==sid);D.links.forEach(l=>{if(l.subfolderId===sid)l.subfolderId=null});openS.delete(sid);save()})});bindLinkEvents()}
+function renderAll(){const q=(document.getElementById('searchAll').value||'').toLowerCase();let links=[...D.links].sort((a,b)=>b.createdAt-a.createdAt);if(q)links=links.filter(l=>matchLink(l,q));const el=document.getElementById('allList');el.innerHTML=links.length?links.map(l=>linkCardHTML(l)).join(''):`<div class="empty"><div class="empty-ico">🔗</div><div class="empty-t">Noch keine Links</div><div class="empty-s">Tippe auf + zum Hinzufügen.</div></div>`;bindLinkEvents()}
+function renderTags(){const el=document.getElementById('tagsList');const map={};D.links.forEach(l=>{const t=l.tag||'—';if(!map[t])map[t]=[];map[t].push(l)});if(!Object.keys(map).length){el.innerHTML=`<div class="empty"><div class="empty-ico">🏷️</div><div class="empty-t">Noch keine Tags</div></div>`;return}el.innerHTML=Object.entries(map).map(([tag,links])=>{const isOpen=openS.has('tag-'+tag);return`<div class="folder-card"><div class="folder-row" data-tkey="${tag}"><div class="ficon" style="font-size:13px">🏷️</div><span class="folder-name">${tag}</span><span class="fcnt">${links.length}</span><span class="fchev${isOpen?' open':''}">›</span></div><div class="fchildren${isOpen?' open':''}" id="tg-${tag}">${links.map(l=>linkCardHTML(l)).join('')}</div></div>`}).join('');document.querySelectorAll('[data-tkey]').forEach(row=>{row.addEventListener('click',()=>{const k='tag-'+row.dataset.tkey;openS.has(k)?openS.delete(k):openS.add(k);renderTags()})});bindLinkEvents()}
+function renderManage(){const tree=document.getElementById('manageTree');const roots=D.folders.filter(f=>!f.parentId);if(!roots.length){tree.innerHTML=`<div style="color:var(--dim);font-size:13px">Noch keine Ordner.</div>`}else{tree.innerHTML=roots.map(f=>{const subs=D.folders.filter(s=>s.parentId===f.id);const cnt=D.links.filter(l=>l.folderId===f.id).length;return`<div class="mrow" style="margin-bottom:4px"><div class="ficon" style="width:28px;height:28px;font-size:13px;flex-shrink:0">${iconDisplay(f)}</div><span style="flex:1;font-size:13px;font-weight:600">${f.name}</span><span style="font-size:10px;font-family:var(--mono);color:var(--dim)">${cnt}</span><button class="fdel" data-delf="${f.id}" style="width:24px;height:24px;font-size:12px">🗑</button></div>${subs.map(s=>{const sc=D.links.filter(l=>l.subfolderId===s.id).length;return`<div class="mrow mrow-sub" style="margin-bottom:4px"><span style="font-size:13px;flex-shrink:0">📂</span><span style="flex:1;font-size:12px;font-weight:600">${s.name}</span><span style="font-size:10px;font-family:var(--mono);color:var(--dim)">${sc}</span><button class="sdel" data-dels="${s.id}" style="width:24px;height:24px;font-size:11px">🗑</button></div>`}).join('')}`}).join('');tree.querySelectorAll('.fdel').forEach(btn=>{btn.addEventListener('click',()=>{const fid=btn.dataset.delf;if(!confirm('Ordner löschen?'))return;D.folders=D.folders.filter(x=>x.id!==fid&&x.parentId!==fid);D.links.forEach(l=>{if(l.folderId===fid){l.folderId=null;l.subfolderId=null}});save()})});tree.querySelectorAll('.sdel').forEach(btn=>{btn.addEventListener('click',()=>{const sid=btn.dataset.dels;if(!confirm('Unterordner löschen?'))return;D.folders=D.folders.filter(x=>x.id!==sid);D.links.forEach(l=>{if(l.subfolderId===sid)l.subfolderId=null});save()})})}const tm=document.getElementById('tagManageList');tm.innerHTML=D.tags.length?`<div style="display:flex;flex-wrap:wrap;gap:6px">${D.tags.map(t=>`<div style="display:flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;background:rgba(60,255,160,.08);border:1px solid rgba(60,255,160,.2)"><span style="font-size:12px;font-family:var(--mono);color:var(--green)">${t}</span><button style="background:none;border:none;color:var(--yt);font-size:12px;cursor:pointer;line-height:1" data-deltag="${t}">✕</button></div>`).join('')}</div>`:`<span style="color:var(--dim);font-size:13px">Noch keine Tags.</span>`;tm.querySelectorAll('[data-deltag]').forEach(btn=>{btn.addEventListener('click',()=>{D.tags=D.tags.filter(t=>t!==btn.dataset.deltag);save()})})}
+function bindLinkEvents(){document.querySelectorAll('[data-open]').forEach(btn=>{btn.onclick=e=>{e.stopPropagation();const l=D.links.find(x=>x.id===btn.dataset.open);if(l)window.open(l.url,'_blank')}});document.querySelectorAll('[data-edit]').forEach(btn=>{btn.onclick=e=>{e.stopPropagation();openEditLink(btn.dataset.edit)}});document.querySelectorAll('[data-del]').forEach(btn=>{btn.onclick=e=>{e.stopPropagation();const l=D.links.find(x=>x.id===btn.dataset.del);if(!confirm(`"${l?.note||'Link'}" löschen?`))return;D.links=D.links.filter(x=>x.id!==btn.dataset.del);save()}})}
+function openAddLink(){editLinkId=null;selTag=null;document.getElementById('linkModalTitle').textContent='Link speichern';document.getElementById('inputUrl').value='';document.getElementById('inputNote').value='';populateFolderSelects(null,null);renderTagChips();document.getElementById('linkModal').classList.add('open')}
+function openEditLink(id){const l=D.links.find(x=>x.id===id);if(!l)return;editLinkId=id;selTag=l.tag||null;document.getElementById('linkModalTitle').textContent='Link bearbeiten';document.getElementById('inputUrl').value=l.url||'';document.getElementById('inputNote').value=l.note||'';populateFolderSelects(l.folderId,l.subfolderId);renderTagChips();document.getElementById('linkModal').classList.add('open')}
+function populateFolderSelects(fid,sid){const fs=document.getElementById('selectFolder');const ss=document.getElementById('selectSub');const roots=D.folders.filter(f=>!f.parentId);fs.innerHTML=`<option value="">— Kein Ordner —</option>`+roots.map(f=>`<option value="${f.id}"${f.id===fid?' selected':''}>${f.iconDisplay||'📁'} ${f.name}</option>`).join('');function upd(){const subs=D.folders.filter(f=>f.parentId===fs.value);ss.innerHTML=`<option value="">— Kein Unterordner —</option>`+subs.map(s=>`<option value="${s.id}"${s.id===sid?' selected':''}>${s.name}</option>`).join('');ss.style.display=subs.length?'':'none'}upd();fs.onchange=upd}
+function renderTagChips(){const el=document.getElementById('tagChips');el.innerHTML=D.tags.map(t=>`<div class="tag-chip${selTag===t?' sel':''}" data-tv="${t}">${t}</div>`).join('');el.querySelectorAll('.tag-chip').forEach(c=>{c.onclick=()=>{selTag=selTag===c.dataset.tv?null:c.dataset.tv;renderTagChips()}})}
+document.getElementById('btnAddTagModal').onclick=()=>{const v=document.getElementById('newTagInput').value.trim();if(v&&!D.tags.includes(v))D.tags.push(v);if(v){selTag=v;document.getElementById('newTagInput').value=''}renderTagChips();DB.save(D)};
+document.getElementById('btnSaveLink').onclick=()=>{const url=document.getElementById('inputUrl').value.trim();const note=document.getElementById('inputNote').value.trim();if(!url){alert('Bitte URL eingeben');return}const folderId=document.getElementById('selectFolder').value||null;const subfolderId=document.getElementById('selectSub').value||null;if(editLinkId){const l=D.links.find(x=>x.id===editLinkId);if(l)Object.assign(l,{url,note,tag:selTag,folderId,subfolderId})}else{D.links.push({id:uid(),url,note,tag:selTag,folderId,subfolderId,createdAt:Date.now()})}document.getElementById('linkModal').classList.remove('open');save()};
+document.getElementById('closeLinkModal').onclick=()=>document.getElementById('linkModal').classList.remove('open');
+function openFolderModal(sub){isSub=sub;document.getElementById('folderModalTitle').textContent=sub?'Unterordner erstellen':'Hauptordner erstellen';document.getElementById('inputFolderName').value='';selIcon={display:'📁',label:'Ordner',isText:false};document.getElementById('iconPreview').textContent='📁';document.getElementById('iconLabel').textContent='Icon auswählen...';document.getElementById('iconPickerGroup').style.display=sub?'none':'';const pg=document.getElementById('parentGroup');const sp=document.getElementById('selectParent');if(sub){const roots=D.folders.filter(f=>!f.parentId);if(!roots.length){alert('Erstelle zuerst einen Hauptordner!');return}pg.style.display='';sp.innerHTML=roots.map(f=>`<option value="${f.id}">${f.iconDisplay||'📁'} ${f.name}</option>`).join('')}else{pg.style.display='none'}document.getElementById('folderModal').classList.add('open')}
+document.getElementById('btnSaveFolder').onclick=()=>{const name=document.getElementById('inputFolderName').value.trim();if(!name){alert('Bitte Namen eingeben');return}const parentId=isSub?(document.getElementById('selectParent').value||null):null;D.folders.push({id:uid(),name,parentId,iconDisplay:selIcon.display,iconIsText:selIcon.isText||false});document.getElementById('folderModal').classList.remove('open');save()};
+document.getElementById('closeFolderModal').onclick=()=>document.getElementById('folderModal').classList.remove('open');
+document.getElementById('btnOpenIconPicker').onclick=()=>{const grid=document.getElementById('iconGrid');grid.innerHTML=ICONS.map((ic,i)=>`<div class="icell${selIcon.display===ic.display?' sel':''}" data-ii="${i}"><span class="icell-ico">${ic.display}</span><span class="icell-lbl">${ic.label}</span></div>`).join('');grid.querySelectorAll('.icell').forEach(cell=>{cell.onclick=()=>{const ic=ICONS[parseInt(cell.dataset.ii)];selIcon=ic;document.getElementById('iconPreview').textContent=ic.display;document.getElementById('iconLabel').textContent=ic.label;document.getElementById('iconModal').classList.remove('open')}});document.getElementById('iconModal').classList.add('open')};
+document.getElementById('closeIconModal').onclick=()=>document.getElementById('iconModal').classList.remove('open');
+document.getElementById('btnNewFolder').onclick=()=>openFolderModal(false);
+document.getElementById('btnNewSub').onclick=()=>openFolderModal(true);
+document.getElementById('btnManageAddTag').onclick=()=>{const v=document.getElementById('manageTagInput').value.trim();if(v&&!D.tags.includes(v)){D.tags.push(v);document.getElementById('manageTagInput').value='';save()}};
+document.getElementById('btnFab').onclick=()=>openAddLink();
+document.querySelectorAll('.tab').forEach(t=>{t.onclick=()=>{currentTab=t.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+currentTab));render()}});
+document.getElementById('searchFolders').oninput=()=>renderFolders();
+document.getElementById('searchAll').oninput=()=>renderAll();
+document.querySelectorAll('.overlay').forEach(ov=>{ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.remove('open')})});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js');
+render();
+</script>
+</body>
+</html>
+
+
+
+
